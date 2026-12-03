@@ -3,8 +3,9 @@
 ## 0.1.0 (source preparation)
 
 - Dedicated standalone Inkscape DCC-MCP package and public lifecycle API.
-- Five typed tools for capabilities, native creation, export, inspection, and
-  scoped GUI opening.
+- Five vector/document tools for capabilities, native creation, export,
+  inspection, and scoped GUI opening; a separate `control_open` tool opens
+  a fixed native menu dialog on Windows only.
 - Native inkex effect, bounded vector plans, software-controlled exports,
   Windows/Linux invocation provenance, and atomic output publication.
 - Private extension/font configuration and shared install SOP lifecycle.

@@ -24,8 +24,9 @@ discovery does not itself install or start a usable adapter. See
   application, so builds use an owned `--with-gui --batch-process` process.
   Export and geometry inspection remain headless; no display is started by the adapter.
 - An explicit executable, writable workspace, private profile, registry, and
-  selected local gateway. Linux direct-parent provenance is implemented;
-  macOS execution is not validated. No binaries or fonts are bundled.
+  selected local gateway. Linux native builds correlate the owned host and
+  effect through their two kernel pipes; macOS execution is not validated.
+  No binaries or fonts are bundled.
 
 The runtime is a **standalone controller with a host-invoked native extension**.
 The service owner is the controller. Each native operation owns a separate
@@ -79,7 +80,7 @@ bundled skill is `inkscape-vector`. Reuse one gateway agent session ID and
 | `document_export` | PNG/SVG/PDF export, Plain SVG, and native text conversion |
 | `document_inspect` | Reopen the saved SVG and query native geometry |
 | `document_open` | Open a separate native GUI process and return its actual PID |
-| `control_open` | Open one fixed native DCC MCP dialog in a new instance; Windows kernel-owned PID proof |
+| `control_open` | Open one fixed native DCC MCP dialog in a new instance on Windows only; kernel-owned PID proof |
 
 `document_open` returns `accepted=false`. Visual acceptance requires the
 official Core exact-process `ui-control` service bound to the actual PID/HWND.
