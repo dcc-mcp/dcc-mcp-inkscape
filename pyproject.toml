@@ -10,7 +10,11 @@ authors = [{name = "Long Hao", email = "hal.long@outlook.com"}]
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.7"
-dependencies = ["dcc-mcp-core>=0.20.36,<1.0.0"]
+dependencies = [
+    "dcc-mcp-core>=0.22.2,<1.0.0",
+    # Core's version probe uses the metadata backport on Python 3.7.
+    "importlib-metadata>=1.0; python_version < '3.8'",
+]
 keywords = ["inkscape", "vector", "svg", "dcc", "mcp", "model-context-protocol"]
 classifiers = [
   "Development Status :: 3 - Alpha",

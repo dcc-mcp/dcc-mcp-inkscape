@@ -15,7 +15,7 @@ discovery does not itself install or start a usable adapter. See
 
 ## Requirements
 
-- Controller Python 3.7+, with `dcc-mcp-core>=0.20.36,<1.0.0`.
+- Controller Python 3.7+, with `dcc-mcp-core>=0.22.2,<1.0.0`.
 - Inkscape 1.4 with its bundled Python/inkex runtime; Windows x64 portable 1.4.4
   has been used for the native pipeline proof. Do not install inkex into the
   controller as a substitute for the real software.
