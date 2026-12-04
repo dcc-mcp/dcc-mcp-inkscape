@@ -3,9 +3,9 @@
 Dedicated DCC-MCP adapter for native Inkscape vector authoring and export.
 
 The adapter creates native editable layers, groups, paths, shapes, text, and
-linear and radial gradients from bounded typed plans. Inkscape invokes the bundled inkex
-effect, commits its returned document, and writes the SVG. Native actions
-perform export and text-to-path conversion.
+linear and radial gradients from bounded typed plans. Inkscape invokes the
+bundled inkex effect, commits its returned document, and writes the SVG.
+Native actions perform export and text-to-path conversion.
 
 Version `0.1.0` is the initial source version, with no published package release.
 Install a reviewed source revision or a locally built wheel. Source catalog
@@ -13,9 +13,31 @@ discovery does not itself install or start a usable adapter. See
 [install.md](install.md) for the standard plan-first lifecycle and
 [catalog contract](docs/catalog-contract.md) for future release requirements.
 
+## Standard CLI setup
+
+Install the current [DCC MCP CLI](https://github.com/dcc-mcp/dcc-mcp-cli) with
+the `dccmcp` command, or use the `dcc-mcp-cli` compatibility command on older
+installations. The CLI is the standard way to find and enable a running
+adapter; manual registration and direct REST calls are not the main path.
+
+```bash
+dccmcp doctor
+dccmcp search --query "create native Inkscape vectors" --dcc-type inkscape
+# Follow the returned next_step before describing or calling a tool.
+dccmcp call <tool-slug> --json '{}'
+```
+
+`dccmcp list` shows currently registered sessions. Follow each search hit's
+`next_step` to load the bundled `inkscape-vector` skill and inspect exact tool
+arguments before calling. Keep one gateway session ID and use
+`--require-gateway` when collecting attributable call evidence. The
+plan-first adapter lifecycle and manual service launch below remain necessary
+because this source-stage package is not yet in a release catalog.
+
 ## Requirements
 
-- Controller Python 3.7+, with `dcc-mcp-core>=0.22.2,<1.0.0`.
+- Controller Python 3.7+, with `dcc-mcp-core>=0.22.2,<1.0.0`. Python 3.7
+  compatibility is retained; do not upgrade Core in a way that removes it.
 - Inkscape 1.4 with its bundled Python/inkex runtime; Windows x64 portable 1.4.4
   has been used for the native pipeline proof. Do not install inkex into the
   controller as a substitute for the real software.
@@ -68,10 +90,9 @@ chooses the backend port, and `--extra-skill-path` adds explicit skill paths.
 Matching `DCC_MCP_INKSCAPE_EXE`, `WORKSPACE`, `STATE_DIR`, `GATEWAY_PORT`,
 `REGISTRY_DIR`, and `FONT_DIRS` environment values remain process-local.
 
-Use the shared router/CLI to inventory the selected gateway, search `inkscape`,
-follow the returned load/describe step, and call its exact tool slug. The
-bundled skill is `inkscape-vector`. Reuse one gateway agent session ID and
-`--require-gateway` when collecting attributable call evidence.
+Use the CLI commands in [Standard CLI setup](#standard-cli-setup) to inventory
+the selected gateway, search `inkscape`, follow the returned load/describe
+step, and call its exact tool slug.
 
 | Tool | Native operation |
 |---|---|
