@@ -20,19 +20,38 @@ the `dccmcp` command, or use the `dcc-mcp-cli` compatibility command on older
 installations. The CLI is the standard way to find and enable a running
 adapter; manual registration and direct REST calls are not the main path.
 
-```bash
-dccmcp doctor
-dccmcp search --query "create native Inkscape vectors" --dcc-type inkscape
-# Follow the returned next_step before describing or calling a tool.
-dccmcp call <tool-slug> --json '{}'
+Point the CLI at the gateway and registry used by the controller. The service
+below registers through gateway port `19765` into `C:\task\.dcc-registry`, so
+share that registry and select that gateway explicitly; the default local
+registry may not contain the adapter. `--gateway <name>` selects a registered
+profile, and `--base-url <url>` is the direct endpoint form shown here.
+
+```powershell
+$env:DCC_MCP_REGISTRY_DIR = 'C:\task\.dcc-registry'
+dccmcp --base-url http://127.0.0.1:19765 doctor
+dccmcp --base-url http://127.0.0.1:19765 search --query "create native Inkscape vectors" --dcc-type inkscape
 ```
 
-`dccmcp list` shows currently registered sessions. Follow each search hit's
-`next_step` to load the bundled `inkscape-vector` skill and inspect exact tool
-arguments before calling. Keep one gateway session ID and use
-`--require-gateway` when collecting attributable call evidence. The
-plan-first adapter lifecycle and manual service launch below remain necessary
-because this source-stage package is not yet in a release catalog.
+Search results depend on the route. In the default local profile, a skill
+candidate carries `load_hint` (`tool: load_skill`, `arguments: { skill_name }`)
+and a tool hit is identified by `slug`; load the skill, then describe the slug
+before calling it. Gateway-routed results also include `next_step` with the
+same load/describe action. Do not assume a local result contains `next_step`.
+
+```powershell
+dccmcp --base-url http://127.0.0.1:19765 --require-gateway --agent-session-id inkscape-vector-task `
+  call <tool-slug> --json '{}'
+```
+
+`dccmcp list` shows currently registered sessions. Keep one task session ID
+and pass `--agent-session-id` on every call (or set
+`DCC_MCP_AGENT_SESSION_ID`); `--require-gateway` alone does not inject one.
+`--require-gateway` keeps calls on the gateway audit/stats route, and
+`--agent-session-id` writes the same value to `_meta.agent_context.session_id`
+so `dccmcp stats --session-id <task-id>` can attribute them. The equivalent
+`--meta-json` field is `_meta.agent_context.session_id`. The plan-first adapter
+lifecycle and manual service launch below remain necessary because this
+source-stage package is not yet in a release catalog.
 
 ## Requirements
 
@@ -90,9 +109,9 @@ chooses the backend port, and `--extra-skill-path` adds explicit skill paths.
 Matching `DCC_MCP_INKSCAPE_EXE`, `WORKSPACE`, `STATE_DIR`, `GATEWAY_PORT`,
 `REGISTRY_DIR`, and `FONT_DIRS` environment values remain process-local.
 
-Use the CLI commands in [Standard CLI setup](#standard-cli-setup) to inventory
-the selected gateway, search `inkscape`, follow the returned load/describe
-step, and call its exact tool slug.
+Use the CLI commands in [Standard CLI setup](#standard-cli-setup) to select this
+gateway and registry, search `inkscape`, load the skill advertised in the search
+result, describe its exact tool slug, and call that slug.
 
 | Tool | Native operation |
 |---|---|
