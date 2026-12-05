@@ -2,7 +2,7 @@
 name: inkscape-vector
 description: Create editable native vector documents, query geometry, and export with an explicitly configured Inkscape executable.
 license: MIT
-compatibility: Python 3.7+, dcc-mcp-core 0.20.36+, Inkscape 1.4 with inkex
+compatibility: Python 3.7+, dcc-mcp-core 0.22.2+, Inkscape 1.4 with inkex
 metadata:
   dcc-mcp:
     dcc: inkscape
