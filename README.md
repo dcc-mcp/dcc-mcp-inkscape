@@ -3,9 +3,9 @@
 Dedicated DCC-MCP adapter for native Inkscape vector authoring and export.
 
 The adapter creates native editable layers, groups, paths, shapes, text, and
-linear and radial gradients from bounded typed plans. Inkscape invokes the bundled inkex
-effect, commits its returned document, and writes the SVG. Native actions
-perform export and text-to-path conversion.
+linear and radial gradients from bounded typed plans. Inkscape invokes the
+bundled inkex effect, commits its returned document, and writes the SVG.
+Native actions perform export and text-to-path conversion.
 
 Version `0.1.0` is the initial source version, with no published package release.
 Install a reviewed source revision or a locally built wheel. Source catalog
@@ -13,9 +13,59 @@ discovery does not itself install or start a usable adapter. See
 [install.md](install.md) for the standard plan-first lifecycle and
 [catalog contract](docs/catalog-contract.md) for future release requirements.
 
+## Standard CLI setup
+
+Install the current [DCC MCP CLI](https://github.com/dcc-mcp/dcc-mcp-cli) with
+the `dccmcp` command, or use the `dcc-mcp-cli` compatibility command on older
+installations. The CLI is the standard way to find and enable a running
+adapter; manual registration and direct REST calls are not the main path.
+
+Point the CLI at the gateway and registry used by the controller. The service
+below registers through gateway port `19765` into `C:\task\.dcc-registry`, so
+share that registry and select that gateway explicitly; the default local
+registry may not contain the adapter. `--gateway <name>` selects a registered
+profile, and `--base-url <url>` is the direct endpoint form shown here.
+
+```powershell
+$env:DCC_MCP_REGISTRY_DIR = 'C:\task\.dcc-registry'
+# `doctor` probes gateway port 9765 by default; pass the controller's port explicitly.
+dccmcp --base-url http://127.0.0.1:19765 doctor --gateway-port 19765
+dccmcp --base-url http://127.0.0.1:19765 search --query "create native Inkscape vectors" --dcc-type inkscape
+```
+
+Search results depend on the route. In the default local profile, a skill
+candidate carries `load_hint` (`tool: load_skill`, `arguments: { skill_name }`)
+and a tool hit is identified by `slug`; load the skill, then describe the slug
+before calling it. Gateway-routed results also include `next_step` with the
+same load/describe action. Do not assume a local result contains `next_step`.
+
+```powershell
+dccmcp --base-url http://127.0.0.1:19765 --require-gateway --agent-session-id inkscape-vector-task `
+  call <tool-slug> --json '{}'
+```
+
+`dccmcp list` shows currently registered sessions. Keep one task session ID
+and pass `--agent-session-id` on every call (or set
+`DCC_MCP_AGENT_SESSION_ID`); `--require-gateway` alone does not inject one.
+`--require-gateway` keeps calls on the gateway audit/stats route, and
+`--agent-session-id` writes to `agent_context.session_id` in the call payload
+(the `_meta` wrapper is added by the transport). To set it with `--meta-json`
+instead, pass the unwrapped object `{"agent_context":{"session_id":"<task-id>"}}`;
+wrapping that value in `_meta` prevents attribution. `stats` is a separate
+command and does not inherit the call's gateway selection, so select the same
+gateway there:
+
+```powershell
+dccmcp --base-url http://127.0.0.1:19765 stats --session-id inkscape-vector-task
+```
+
+The plan-first adapter lifecycle and manual service launch below remain
+necessary because this source-stage package is not yet in a release catalog.
+
 ## Requirements
 
-- Controller Python 3.7+, with `dcc-mcp-core>=0.22.2,<1.0.0`.
+- Controller Python 3.7+, with `dcc-mcp-core>=0.22.2,<1.0.0`. Python 3.7
+  compatibility is retained; do not upgrade Core in a way that removes it.
 - Inkscape 1.4 with its bundled Python/inkex runtime; Windows x64 portable 1.4.4
   has been used for the native pipeline proof. Do not install inkex into the
   controller as a substitute for the real software.
@@ -68,10 +118,9 @@ chooses the backend port, and `--extra-skill-path` adds explicit skill paths.
 Matching `DCC_MCP_INKSCAPE_EXE`, `WORKSPACE`, `STATE_DIR`, `GATEWAY_PORT`,
 `REGISTRY_DIR`, and `FONT_DIRS` environment values remain process-local.
 
-Use the shared router/CLI to inventory the selected gateway, search `inkscape`,
-follow the returned load/describe step, and call its exact tool slug. The
-bundled skill is `inkscape-vector`. Reuse one gateway agent session ID and
-`--require-gateway` when collecting attributable call evidence.
+Use the CLI commands in [Standard CLI setup](#standard-cli-setup) to select this
+gateway and registry, search `inkscape`, load the skill advertised in the search
+result, describe its exact tool slug, and call that slug.
 
 | Tool | Native operation |
 |---|---|

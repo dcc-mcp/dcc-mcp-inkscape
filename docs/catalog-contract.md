@@ -3,7 +3,8 @@
 Package identity is `dcc-mcp-inkscape`; canonical DCC id is `inkscape`.
 The adapter entry point is `dcc_mcp_inkscape:InkscapeMcpServer`, and the console
 entry point is `dcc_mcp_inkscape.cli:main`. Core floor is `0.22.2`, with an
-upper bound below `1.0.0`. The initial source version is `0.1.0`.
+upper bound below `1.0.0`. Python 3.7 compatibility is retained. The initial
+source version is `0.1.0`.
 
 Source discovery may point at a reviewed repository revision. Clone planning
 does not install the package, import it in the selected interpreter, start a
