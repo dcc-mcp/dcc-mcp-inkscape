@@ -18,3 +18,10 @@ and [Inkscape licensing](https://inkscape.org/about/license/).
 Fonts and branding assets are operator inputs and are not bundled here. Their
 licenses remain the operator's responsibility when redistributing artwork.
 The package adds private font directories without installing system fonts.
+
+## Night Atlas artwork exclusion
+
+The original map, folding-guide and venue-sign plans in `tests/fixtures/night_atlas/` are
+excluded from the MIT grant in `LICENSE`. They retain the original contributor's
+rights. See `tests/fixtures/night_atlas/LICENSES.md`. The adapter code and
+regression harness remain under the MIT license.
