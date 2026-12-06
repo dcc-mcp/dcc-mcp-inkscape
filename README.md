@@ -28,7 +28,8 @@ profile, and `--base-url <url>` is the direct endpoint form shown here.
 
 ```powershell
 $env:DCC_MCP_REGISTRY_DIR = 'C:\task\.dcc-registry'
-dccmcp --base-url http://127.0.0.1:19765 doctor
+# `doctor` probes gateway port 9765 by default; pass the controller's port explicitly.
+dccmcp --base-url http://127.0.0.1:19765 doctor --gateway-port 19765
 dccmcp --base-url http://127.0.0.1:19765 search --query "create native Inkscape vectors" --dcc-type inkscape
 ```
 
@@ -47,11 +48,19 @@ dccmcp --base-url http://127.0.0.1:19765 --require-gateway --agent-session-id in
 and pass `--agent-session-id` on every call (or set
 `DCC_MCP_AGENT_SESSION_ID`); `--require-gateway` alone does not inject one.
 `--require-gateway` keeps calls on the gateway audit/stats route, and
-`--agent-session-id` writes the same value to `_meta.agent_context.session_id`
-so `dccmcp stats --session-id <task-id>` can attribute them. The equivalent
-`--meta-json` field is `_meta.agent_context.session_id`. The plan-first adapter
-lifecycle and manual service launch below remain necessary because this
-source-stage package is not yet in a release catalog.
+`--agent-session-id` writes to `agent_context.session_id` in the call payload
+(the `_meta` wrapper is added by the transport). To set it with `--meta-json`
+instead, pass the unwrapped object `{"agent_context":{"session_id":"<task-id>"}}`;
+wrapping that value in `_meta` prevents attribution. `stats` is a separate
+command and does not inherit the call's gateway selection, so select the same
+gateway there:
+
+```powershell
+dccmcp --base-url http://127.0.0.1:19765 stats --session-id inkscape-vector-task
+```
+
+The plan-first adapter lifecycle and manual service launch below remain
+necessary because this source-stage package is not yet in a release catalog.
 
 ## Requirements
 
