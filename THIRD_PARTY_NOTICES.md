@@ -25,3 +25,10 @@ The original map, folding-guide and venue-sign plans in `tests/fixtures/night_at
 excluded from the MIT grant in `LICENSE`. They retain the original contributor's
 rights. See `tests/fixtures/night_atlas/LICENSES.md`. The adapter code and
 regression harness remain under the MIT license.
+
+## Resonance Atlas artwork exclusion
+
+The original Resonance Atlas plans and compositions in `resonance/` are likewise
+excluded from the MIT grant in `LICENSE` and retain the original contributor's
+rights. See `resonance/LICENSES.md`. The generator and composition scripts remain
+under the MIT license.
